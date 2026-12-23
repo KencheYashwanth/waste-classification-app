@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Classification Result{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-container { background-color: #f8f9fa; border-radius: 10px; }
+    .category-badge { font-size: 1.2rem; padding: 10px 20px; }
+    .tips-container { background-color: rgba(46, 139, 87, 0.1); border-left: 4px solid #2e8b57; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 mb-4 result-container p-4 shadow">
+            <h2 class="text-center text-success mb-4">Classification Result</h2>
+            <div class="text-center mb-4">
+                {% if classification.image_path %}
+                <img src="{{ url_for('static', filename=classification.image_path.split('static/')[1]) }}" alt="Waste Image" class="img-fluid rounded" style="max-height: 300px;">
+                {% endif %}
+            </div>
+            <h3 class="mb-3">Predicted Category:</h3>
+            <div class="d-grid mb-4">
+                {% if classification.category == "Organic Waste" %}
+                    <div class="btn btn-primary category-badge">{{ classification.category }}</div>
+                {% elif classification.category == "Recyclable Waste" %}
+                    <div class="btn btn-success category-badge">{{ classification.category }}</div>
+                {% else %}
+                    <div class="btn btn-danger category-badge">{{ classification.category }}</div>
+                {% endif %}
+            </div>
+            <div class="mb-4"><b>Confidence:</b> {{ (classification.confidence * 100) | round(2 ) }}%</div>
+            <div class="tips-container p-3 rounded">
+                <h4 class="mb-3">
+                    {% if classification.category == "Organic Waste" %}
+                        🌱 Organic Waste — Tips
+                    {% elif classification.category == "Recyclable Waste" %}
+                        ♻️ Recyclable Waste — Tips
+                    {% else %}
+                        🗑️ General Waste — Tips
+                    {% endif %}
+                </h4>
+                <ul class="mb-0">
+                    {% if classification.category == "Organic Waste" %}
+                        <li>Compost food scraps for soil enrichment.</li>
+                        <li>Avoid mixing organic waste with plastics.</li>
+                        <li>Use compost bins for garden waste.</li>
+                    {% elif classification.category == "Recyclable Waste" %}
+                        <li>Clean bottles and plastics before recycling.</li>
+                        <li>Separate metals and paper for better recycling.</li>
+                        <li>Check local recycling guidelines.</li>
+                    {% else %}
+                        <li>Dispose non-recyclable items safely.</li>
+                        <li>Avoid burning general waste – use authorized disposal sites.</li>
+                        <li>Look for creative reuse opportunities.</li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div class="text-center mt-4">
+                <a href="/upload" class="btn btn-outline-success me-2">Classify Another Image</a>
+                <a href="/resources" class="btn btn-outline-primary">Learn More About Waste Management</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}AI Waste Assistant{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-container {
+        height: 500px;
+        overflow-y: auto;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+        padding: 20px;
+    }
+    .chat-message {
+        margin-bottom: 15px;
+        padding: 10px 15px;
+        border-radius: 20px;
+        max-width: 80%;
+        word-wrap: break-word;
+    }
+    .user-message {
+        background-color: #e9ecef;
+        margin-left: auto;
+        border-top-right-radius: 5px;
+    }
+    .bot-message {
+        background-color: #d1e7dd;
+        margin-right: auto;
+        border-top-left-radius: 5px;
+    }
+    .chat-input {
+        border-radius: 30px;
+        padding-right: 50px;
+    }
+    .send-button {
+        position: absolute;
+        right: 10px;
+        top: 5px;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .chat-header {
+        background-color: #2e8b57;
+        color: white;
+        padding: 15px;
+        border-radius: 5px 5px 0 0;
+    }
+    .close-button {
+        background-color: transparent;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="text-center mb-4">💬 AI Waste Assistant</h1>
+    <p class="text-center text-muted mb-5">Ask questions about Recyclable, Organic, or General waste. The AI will guide you with tips and smart ideas.</p>
+    
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="chat-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">WasteClassifier AI Assistant</h5>
+                    <button type="button" class="close-button" id="close-chat">×</button>
+                </div>
+                
+                <div class="chat-container" id="chat-container">
+                    <div class="chat-message bot-message">
+                        Hello! I'm your waste management assistant. Ask me anything about recycling, composting, or waste disposal!
+                    </div>
+                </div>
+                
+                <div class="card-footer bg-white p-3">
+                    <form id="chat-form" class="position-relative">
+                        <input type="text" id="user-input" class="form-control chat-input" placeholder="Type your question here..." required>
+                        <button type="submit" class="btn btn-success send-button">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-send" viewBox="0 0 16 16">
+                                <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576 6.636 10.07Zm6.787-8.201L1.591 6.602l4.339 2.76 7.494-7.493Z"/>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const chatContainer = document.getElementById('chat-container');
+        const closeButton = document.getElementById('close-chat');
+        
+        // Handle form submission
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const message = userInput.value.trim();
+            if (message === '') return;
+            
+            // Add user message to chat
+            addMessage(message, 'user');
+            
+            // Clear input field
+            userInput.value = '';
+            
+            // Send message to backend and get response
+            sendMessage(message);
+        });
+        
+        // Close chat button
+        closeButton.addEventListener('click', function() {
+            // In a real app, this might minimize the chat or navigate away
+            // For now, we'll just add a message
+            addMessage("Chat session ended. Refresh the page to start a new conversation.", 'bot');
+        });
+        
+        // Function to add message to chat
+        function addMessage(message, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('chat-message');
+            messageDiv.classList.add(sender === 'user' ? 'user-message' : 'bot-message');
+            messageDiv.textContent = message;
+            
+            chatContainer.appendChild(messageDiv);
+            
+            // Scroll to bottom of chat
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // Function to send message to backend
+        function sendMessage(message) {
+            // Show typing indicator
+            const typingDiv = document.createElement('div');
+            typingDiv.classList.add('chat-message', 'bot-message', 'typing-indicator');
+            typingDiv.textContent = 'Typing...';
+            chatContainer.appendChild(typingDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            // Send request to backend
+            fetch('/api/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ message: message }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Remove typing indicator
+                chatContainer.removeChild(typingDiv);
+                
+                // Add bot response
+                addMessage(data.response, 'bot');
+            })
+            .catch(error => {
+                // Remove typing indicator
+                chatContainer.removeChild(typingDiv);
+                
+                // Add error message
+                addMessage('Sorry, there was an error processing your request.', 'bot');
+                console.error('Error:', error);
+            });
+        }
+    });
+</script>
+{% endblock %}

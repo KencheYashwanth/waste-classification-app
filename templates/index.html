@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}WasteClassifier - AI Powered Waste Classification{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section text-center text-white py-5" style="background-image: url('{{ url_for('static', filename='images/hero-bg.jpg') }}'); background-size: cover; background-position: center;">
+    <div class="container py-5">
+        <h1 class="display-3 fw-bold mb-4">AI Powered Waste Classification</h1>
+        <p class="lead mb-5">Upload your waste image and know instantly if it's Recyclable, Organic, or General Waste.</p>
+        <a href="/upload" class="btn btn-success btn-lg">Start Classifying</a>
+    </div>
+</div>
+
+<!-- Why Use Section -->
+<div class="container py-5">
+    <h2 class="text-center display-5 mb-5">Why Use WasteClassifier?</h2>
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3"><span class="text-success" style="font-size: 2rem;">♻️</span></div>
+                    <h3 class="card-title text-success">Recyclable Waste</h3>
+                    <p class="card-text">Detect bottles, plastics, metals, and paper. Learn proper recycling methods and reduce pollution.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3"><span class="text-primary" style="font-size: 2rem;">🌱</span></div>
+                    <h3 class="card-title text-primary">Organic Waste</h3>
+                    <p class="card-text">Identify food waste and natural matter. Discover composting tips for plants and soil enrichment.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3"><span class="text-danger" style="font-size: 2rem;">🗑️</span></div>
+                    <h3 class="card-title text-danger">General Waste</h3>
+                    <p class="card-text">Understand non-recyclable items. Learn safe disposal and creative reuse ideas.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="bg-success text-white text-center py-5">
+    <div class="container">
+        <h2 class="mb-3">Join Us in Building a Greener Future 🌎</h2>
+        <p class="lead mb-4">Reduce, reuse, and recycle smartly — every small step matters!</p>
+    </div>
+</div>
+{% endblock %}

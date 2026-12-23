@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Your Waste Image{% endblock %}
+
+{% block extra_css %}
+<style>
+    .upload-container {
+        border: 2px dashed #2e8b57;
+        border-radius: 5px;
+        padding: 50px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .upload-container:hover {
+        background-color: rgba(46, 139, 87, 0.05);
+    }
+    .preview-container {
+        margin-top: 20px;
+        display: none;
+    }
+    .preview-image {
+        max-width: 100%;
+        max-height: 300px;
+        border-radius: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="card shadow-sm">
+        <div class="card-body p-5">
+            <h1 class="text-center text-success mb-3">Upload Your Waste Image</h1>
+            <p class="text-center text-muted mb-4">Drag & drop or click to upload. AI classifies as Recyclable, Organic, or General Waste.</p>
+            
+            <form id="upload-form" action="/upload" method="POST" enctype="multipart/form-data">
+                <div class="upload-container" id="drop-area">
+                    <input type="file" name="file" id="file-input" style="display: none;" accept="image/*">
+                    <div class="mb-3">
+                        <img src="{{ url_for('static', filename='images/upload-icon.svg') }}" alt="Upload" width="40" height="40">
+                    </div>
+                    <p class="mb-0">Drag & drop or click to choose an image</p>
+                </div>
+                
+                <div class="preview-container text-center" id="preview-container">
+                    <h3 class="mb-3">Preview:</h3>
+                    <img id="preview-image" class="preview-image mb-4" src="#" alt="Preview">
+                    <button type="submit" class="btn btn-success btn-lg">Classify Waste</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const dropArea = document.getElementById('drop-area');
+        const fileInput = document.getElementById('file-input');
+        const previewContainer = document.getElementById('preview-container');
+        const previewImage = document.getElementById('preview-image');
+        
+        // Open file dialog when clicking on the drop area
+        dropArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        // Handle file selection
+        fileInput.addEventListener('change', handleFiles);
+        
+        // Prevent default drag behaviors
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, preventDefaults, false);
+        });
+        
+        // Highlight drop area when dragging over it
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, highlight, false);
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, unhighlight, false);
+        });
+        
+        // Handle dropped files
+        dropArea.addEventListener('drop', handleDrop, false);
+        
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        function highlight() {
+            dropArea.classList.add('bg-light');
+        }
+        
+        function unhighlight() {
+            dropArea.classList.remove('bg-light');
+        }
+        
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            
+            fileInput.files = files;
+            handleFiles();
+        }
+        
+        function handleFiles() {
+            const file = fileInput.files[0];
+            if (file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                }
+                
+                reader.readAsDataURL(file);
+            }
+        }
+    });
+</script>
+{% endblock %}
